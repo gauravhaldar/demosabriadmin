@@ -293,6 +293,7 @@ export default function PoliciesPage() {
             initialContent={policyContents[currentPolicy.id] || `<h2>${currentPolicy.title}</h2><p>Start writing your ${currentPolicy.title.toLowerCase()} content here...</p>`}
             onSave={handleSavePolicy}
             onClose={handleCloseEditor}
+            policyType={currentPolicy.title}
           />
         </ErrorBoundary>
       )}
