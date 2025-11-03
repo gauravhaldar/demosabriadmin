@@ -20,6 +20,7 @@ export default function RootLayout({ children }) {
       <body
         className={`${outfit.variable} antialiased`}
         style={{ backgroundColor: "var(--shopify-bg-primary)" }}
+        suppressHydrationWarning={true}
       >
         <GoogleAnalytics />
         {children}
