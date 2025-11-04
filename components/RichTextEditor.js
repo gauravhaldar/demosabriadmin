@@ -145,12 +145,19 @@ export default function RichTextEditor({ initialContent = "", onSave, onClose, t
         .editor-content em { 
           font-style: italic !important; 
         }
-        .editor-content ul, .editor-content ol {
+        .editor-content ul {
           margin: 0.5em 0 !important;
           padding-left: 1.5em !important;
+          list-style-type: circle !important;
+        }
+        .editor-content ol {
+          margin: 0.5em 0 !important;
+          padding-left: 1.5em !important;
+          list-style-type: decimal !important;
         }
         .editor-content li {
           margin: 0.25em 0 !important;
+          display: list-item !important;
         }
         .editor-content span {
           display: inline !important;
@@ -192,6 +199,50 @@ export default function RichTextEditor({ initialContent = "", onSave, onClose, t
           updateContent();
           return;
         }
+      }
+    }
+    
+    // Handle list commands specially
+    if (command === "insertUnorderedList" || command === "insertOrderedList") {
+      try {
+        // Ensure we have focus
+        editorRef.current.focus();
+        
+        // Execute the command
+        const success = document.execCommand(command, false, null);
+        
+        if (!success) {
+          console.warn(`${command} command failed, trying fallback`);
+          // Fallback: manually create list
+          const selection = window.getSelection();
+          if (selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0);
+            const listType = command === "insertUnorderedList" ? "ul" : "ol";
+            const listElement = document.createElement(listType);
+            const listItem = document.createElement("li");
+            
+            const selectedText = range.toString();
+            listItem.textContent = selectedText || "List item";
+            listElement.appendChild(listItem);
+            
+            if (selectedText) {
+              range.deleteContents();
+            }
+            range.insertNode(listElement);
+            
+            // Move cursor to end of list item
+            const newRange = document.createRange();
+            newRange.setStart(listItem, 1);
+            newRange.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(newRange);
+          }
+        }
+        
+        updateContent();
+        return;
+      } catch (e) {
+        console.error(`Error executing ${command}:`, e);
       }
     }
     
@@ -823,8 +874,11 @@ export default function RichTextEditor({ initialContent = "", onSave, onClose, t
                 }
                 title="Bullet List"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <circle cx="4" cy="6" r="2" />
+                  <circle cx="4" cy="12" r="2" />
+                  <circle cx="4" cy="18" r="2" />
+                  <path d="M9 5h12v2H9zM9 11h12v2H9zM9 17h12v2H9z" />
                 </svg>
               </button>
               <button
@@ -839,8 +893,11 @@ export default function RichTextEditor({ initialContent = "", onSave, onClose, t
                 }
                 title="Numbered List"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <text x="2" y="8" fontSize="8" fontWeight="bold">1.</text>
+                  <text x="2" y="14" fontSize="8" fontWeight="bold">2.</text>
+                  <text x="2" y="20" fontSize="8" fontWeight="bold">3.</text>
+                  <path d="M9 5h12v2H9zM9 11h12v2H9zM9 17h12v2H9z" />
                 </svg>
               </button>
 
